@@ -24,7 +24,8 @@
       "tiara": "<:tiara:1548568174570770543>",
       "heart": "<:heart:1548568173027135541>",
       "wave": "<:cat_wave:1552110351149957301>",
-      "dance": "<a:cat_dance:1552110339808559195>"
+      "dance": "<a:cat_dance:1552110339808559195>",
+      "flashing_warning": "<a:flashing_warning:1588068094394368090>"
     },
     "ids": {
       "channel_id": "dummy_channel_id",
@@ -73,7 +74,8 @@
       "tiara": "<:tiara:1548566981626822656>",
       "heart": "<:heart:1548566980137853070>",
       "wave": "<:cat_wave:1552109996018376849>",
-      "dance": "<a:cat_dance:1552109992923103312>"
+      "dance": "<a:cat_dance:1552109992923103312>",
+      "flashing_warning": "<a:flashing_warning:1588067808464470209>"
     },
     "ids": {
       "channel_id": "channel_id",

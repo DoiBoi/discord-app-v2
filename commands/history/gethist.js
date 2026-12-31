@@ -9,7 +9,7 @@ const { SlashCommandBuilder,
 const { getUserHistory } = require("../../utils/history.js");
 const { if_exist } = require("../../utils/supabase/supabase_client.js")
 const ITEM_IN_PAGE = 10;
-let user, currency; 
+let user, currency;
 
 function formatDateToSeconds(date) {
     const pdtOffset = -7 * 60;
@@ -34,7 +34,7 @@ function buildResponse(data, currentPage, totalPages) {
         .addFields(data.map((hist_entry) => {
             const square = hist_entry.amount > 0 ? '🟩' : hist_entry.amount < 0 ? '🟥' : '';
             return {
-                name: `${square} ${hist_entry.amount.toString()}`,
+                name: `${square} ${hist_entry.amount ? hist_entry.amount.toLocaleString() : "0"}`,
                 value: formatDateToSeconds(new Date(hist_entry.timestamp))
             };
         }))
