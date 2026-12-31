@@ -46,7 +46,8 @@
     "stockugc",
     "payugc",
     "getactivetemp",
-    "newplayers"
+    "newplayers",
+    "sumgp"
   ],
   "PublicCommands": ["exchange"]
 }

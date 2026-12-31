@@ -14,15 +14,11 @@ module.exports = {
         .setName("input")
         .setDescription("The input text to calculate the sum from")
         .setRequired(true),
-    )
-    .addBooleanOption((option) =>
-      option.setName("general").setDescription("Is this a generic sum?"),
     ),
 
   async execute(interaction) {
     const input = interaction.options.getString("input");
-    const generic = interaction.options.getBoolean("general");
-    const sum = generic ? calculateSum(input) : calculateRBXSum(input);
+    const sum = calculateSum(input);
     await interaction.reply(`The sum is: ${sum}`);
   },
 };
@@ -38,29 +34,4 @@ const calculateSum = (input) => {
   }, 0);
 
   return Math.round(sum * 100) / 100;
-};
-
-const calculateRBXSum = (input) => {
-  let sum = 0.0;
-  if (input.length > 0 && !isNaN(parseInt(input[0], 10))) {
-    input = "a " + input;
-  }
-  const regEx =
-    / [0-9]+,[0-9]+ | [0-9]+,[0-9]+| [0-9]+k | [0-9]+k| [0-9]+.[0-9]+k?| \b[0-9]+ | \b[0-9]+| \b[0-9]+,[0-9]+ |-[0-9]+:|^[0-9]+$|^[0-9]+ |^[0-9]+,[0-9]+/gm;
-  let match = input.match(regEx);
-  if (!match) return null;
-  match = match.map((str) => {
-    str = str
-      .replace(" ", "")
-      .replace("-", "")
-      .replace(":", "")
-      .replace(",", "");
-    if (str.includes("k")) {
-      str = str.replace("k", "");
-      return parseFloat(str.replace(",", ".")) * 1000;
-    }
-    return parseFloat(str.replace(",", "."));
-  });
-  match.map((num) => (sum += num));
-  return sum;
 };
