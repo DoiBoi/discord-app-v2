@@ -14,21 +14,32 @@ function todayVancouver() {
   return vancouverDate.format(new Date());
 }
 
+function isValidDate(str) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(str)) return false;
+  const [y, m, d] = str.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return (
+    dt.getUTCFullYear() === y &&
+    dt.getUTCMonth() === m - 1 &&
+    dt.getUTCDate() === d
+  );
+}
+
 const Currency = Object.freeze({
   USD: "usd",
   RBX: "rbx",
 });
 
-async function appendLog(amount, currency) {
-  const today = todayVancouver();
+async function appendLog(amount, currency, date) {
+  const day = date ?? todayVancouver();
   const { data: fetchData, error: fetchError } = await supabase
     .from(LOGTABLE)
     .select("*")
-    .eq("date", today)
+    .eq("date", day)
     .maybeSingle();
 
   if (fetchError) {
-    throw new Error(`An error occured in fetching date ${error.message}`);
+    throw new Error(`An error occured in fetching date ${fetchError.message}`);
   }
 
   let new_amount = amount;
@@ -40,7 +51,7 @@ async function appendLog(amount, currency) {
   }
 
   let payload = {
-    date: today,
+    date: day,
   };
 
   if (fetchData) payload.id = fetchData.id;
@@ -180,4 +191,6 @@ module.exports = {
   getWeekReport,
   Currency,
   getMonthReport,
+  isValidDate,
+  todayVancouver,
 };
