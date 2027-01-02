@@ -77,6 +77,19 @@ function getWeekStartKey(dateInput) {
   return `${year}-${month}-${day}`;
 }
 
+function getWeekEndKey(dateInput) {
+  const date = new Date(dateInput);
+  const diff = date.getDate() + (6 - date.getDay());
+  const weekEnd = new Date(date.getFullYear(), date.getMonth(), diff);
+
+  const year = weekEnd.getFullYear();
+  const month = String(weekEnd.getMonth() + 1).padStart(2, "0");
+  const day = String(weekEnd.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+
 async function getMonthReport(date = new Date()) {
   const startOfMonth = new Date(date.getFullYear(), date.getMonth(), 1);
   const endOfMonth = new Date(
@@ -112,7 +125,7 @@ async function getMonthReport(date = new Date()) {
     return acc;
   }, {});
 
-  console.log(groupedByWeek);
+
   return groupedByWeek;
 }
 
