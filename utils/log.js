@@ -6,28 +6,121 @@ const LOGTABLE = ids.log;
 const PERPAGE = 25;
 const RPC = ids.log_rpc;
 
-async function appendLog(amount) {
+const vancouverDate = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Vancouver",
+});
+
+function todayVancouver() {
+  return vancouverDate.format(new Date());
+}
+
+const Currency = Object.freeze({
+  USD: "usd",
+  RBX: "rbx",
+});
+
+async function appendLog(amount, currency) {
+  const today = todayVancouver();
+  const { data: fetchData, error: fetchError } = await supabase
+    .from(LOGTABLE)
+    .select("*")
+    .eq("date", today)
+    .maybeSingle();
+
+  if (fetchError) {
+    throw new Error(`An error occured in fetching date ${error.message}`);
+  }
+
+  let new_amount = amount;
+  if (fetchData) {
+    new_amount +=
+      currency == Currency.USD
+        ? (fetchData.amount_usd ?? 0)
+        : (fetchData.amount_rbx ?? 0);
+  }
+
+  let payload = {
+    date: today,
+  };
+
+  if (fetchData) payload.id = fetchData.id;
+
+  if (currency == Currency.USD) {
+    payload.amount_usd = new_amount;
+  } else {
+    payload.amount_rbx = new_amount;
+  }
+
   const { data, error } = await supabase
     .from(LOGTABLE)
-    .insert({
-      date: new Date().toISOString(),
-      amount: amount,
-    })
-    .select()
-    .single();
+    .upsert(payload)
+    .select();
+
+  console.log(data);
 
   if (error) {
     throw new Error(`An error occured in appendLog! ${error.message}`);
   }
 
-  return data;
+  return data[0];
+}
+
+function getWeekStartKey(dateInput) {
+  const date = new Date(dateInput);
+  const diff = date.getDate() - date.getDay();
+  const weekStart = new Date(date.getFullYear(), date.getMonth(), diff);
+
+  const year = weekStart.getFullYear();
+  const month = String(weekStart.getMonth() + 1).padStart(2, "0");
+  const day = String(weekStart.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+async function getMonthReport(date = new Date()) {
+  const startOfMonth = new Date(date.getFullYear(), date.getMonth(), 1);
+  const endOfMonth = new Date(
+    date.getFullYear(),
+    date.getMonth() + 1,
+    0,
+    23,
+    59,
+    59,
+    999,
+  );
+
+  const { data, error } = await supabase
+    .from(LOGTABLE)
+    .select("*", { count: "exact" })
+    .gte("date", startOfMonth.toISOString())
+    .lte("date", endOfMonth.toISOString());
+
+  if (error)
+    throw new Error(
+      `An error occured in fetching monthly report ${error.message}`,
+    );
+
+  const groupedByWeek = data.reduce((acc, entry) => {
+    const weekKey = getWeekStartKey(entry.date);
+
+    if (!acc[weekKey]) {
+      acc[weekKey] = [];
+    }
+    entry.day = (new Date(entry.date)).toLocaleDateString("en-CA", { weekday: "short" });
+    acc[weekKey].push(entry);
+
+    return acc;
+  }, {});
+
+  console.log(groupedByWeek);
+  return groupedByWeek;
 }
 
 async function getLog(params = {}) {
   let query = supabase.from(LOGTABLE).select("*", { count: "exact" });
 
   if (Object.hasOwn(params, "date")) {
-    const [day, month, year] = params.date.split('/').map(Number);
+    const [day, month, year] = params.date.split("/").map(Number);
 
     const startDate = new Date(year, month - 1, day, 0, 0, 0, 0);
 
@@ -72,4 +165,6 @@ module.exports = {
   appendLog,
   getLog,
   getWeekReport,
+  Currency,
+  getMonthReport,
 };

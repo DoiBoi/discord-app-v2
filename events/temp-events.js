@@ -18,6 +18,7 @@ const {
 const { supabase } = require("../utils/supabase/supabase_client");
 const { EmbedBuilder } = require("discord.js");
 const { ButtonBuilder } = require("discord.js");
+const { appendLog, Currency } = require("../utils/log");
 
 const CONFIRM_REGEX = /\d+\.\d+|\d+/gm;
 const LOG = ids.log;
@@ -79,6 +80,8 @@ async function handlePaymentPaid(interaction) {
   const amount = matches[1];
   const msg_id = matches[2];
   const item = await getExchange(Number(id));
+  const amount_profit = Math.round(((Number(amount) * (item.fee / 100)) + Number.EPSILON) * 100) / 100;
+  await appendLog(amount_profit, Currency.USD);
   const user_id = await finalizeTemp(id, amount);
   [result, oldBalanceRbx, oldBalanceUsd] = await editBalance(
     user_id,

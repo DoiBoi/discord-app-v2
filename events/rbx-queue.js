@@ -24,6 +24,7 @@ const { buildActionRow } = require("../commands/rbx-queue/cashout");
 const { getUserInfo } = require("../utils/balance");
 const { setGfs } = require("../utils/gfs");
 const { appendUserHistory } = require("../utils/history");
+const { appendLog, Currency } = require("../utils/log");
 
 const REGEX = /\d+/gm;
 const PENDING_TABLE = ids.pending;
@@ -117,6 +118,7 @@ async function handlePendingYes(interaction) {
           );
           const forwarded = await hasImage.forward(forward_channel);
           forwarded_channels.push(forwarded.url);
+          await appendLog(item.amount, Currency.RBX);
           await forward_channel.send({
             content: `**New Balance:** \$${result.balance_usd.toFixed(2)} USD, ${result.balance_rbx.toLocaleString()} RBX\n-# :red_circle: Subtracted ${item.amount} RBX from ${cashoutItem.balance_id ? `<@${cashoutItem.balance_id}>` : ""}'s balance\n||-# (**Previous balance:** \$${cashoutItem.prev_rbx} RBX${getUserInfo(result.info, FLAGS) !== "" ? `, ${getUserInfo(result.info, FLAGS)}` : ""})||`,
             flags: [MessageFlags.SuppressNotifications],
